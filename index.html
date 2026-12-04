@@ -1,0 +1,201 @@
+यहाँ आपका अपडेटेड पूरा कोड है, जिसमें वेबसाइट का नाम 'Ajayweb00' बदल दिया गया है:
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ajayweb00 | Premium Website Templates for Every Special Moment</title>
+  
+  <!-- Google Fonts: Roboto (including Bold Italic 700i/900i for logo) & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&family=Roboto:ital,wght@0,500;0,700;1,700;1,900&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            roboto: ['Roboto', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            brand: {
+              bg: '#0a0a0c',
+              card: '#131317',
+              cardHover: '#19191f',
+              border: '#232329',
+              blue: '#3b82f6',
+              blueHover: '#2563eb',
+              green: '#10b981',
+              amber: '#f59e0b',
+            }
+          },
+          animation: {
+            'float': 'float 4s ease-in-out infinite',
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'twinkle': 'twinkle 3s ease-in-out infinite alternate',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            },
+            twinkle: {
+              '0%': { opacity: '0.2', transform: 'scale(0.8)' },
+              '100%': { opacity: '0.9', transform: 'scale(1.2)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #0a0a0c;
+      color: #f4f4f5;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Brand Logo Bold-Italic Roboto Styling */
+    .logo-text {
+      font-family: 'Roboto', sans-serif;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: -0.02em;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0a0c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #232329;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b82f6;
+    }
+
+    /* Underline stroke accent on Hero "Moment" */
+    .moment-underline {
+      position: relative;
+      display: inline-block;
+    }
+    .moment-underline::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(90deg, #10b981, #3b82f6);
+      border-radius: 9999px;
+    }
+
+    /* Subtle grid pattern for miniature previews */
+    .mini-grid-bg {
+      background-size: 16px 16px;
+      background-image: 
+        linear-gradient(to right, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+    }
+
+    /* Smooth view transitions */
+    .view-fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-brand-blue selection:text-white">
+
+  <!-- 1. TOP ANNOUNCEMENT BANNER -->
+  <div class="bg-gradient-to-r from-[#171722] via-[#1c1b29] to-[#171722] border-b border-brand-border/80 py-2 px-4 text-center text-xs sm:text-sm font-medium text-zinc-200 z-50 relative">
+    <span class="inline-flex items-center gap-1.5">
+      <span class="text-amber-400">✨</span>
+      <span>Trusted by 900+ Happy Customers!</span>
+    </span>
+  </div>
+
+  <!-- 2. STICKY NAVBAR -->
+  <header class="sticky top-0 z-40 bg-[#0a0a0c]/90 backdrop-blur-md border-b border-brand-border">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      
+      <!-- Brand Logo Icon + Bold-Italic Roboto 'Ajayweb00' -->
+      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-white text-[#0a0a0c] flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+          <span class="font-roboto font-black italic text-xl tracking-tighter">A</span>
+        </div>
+        <span class="logo-text text-xl sm:text-2xl text-white tracking-tight">Ajayweb00</span>
+      </button>
+
+      <!-- Right Controls: Currency Switcher + Hamburger / Desktop Nav -->
+      <div class="flex items-center gap-2.5 sm:gap-4">
+        
+        <!-- Desktop Quick Links (Visible on md+) -->
+        <nav class="hidden md:flex items-center gap-6 mr-2 text-sm font-medium text-zinc-400">
+          <button onclick="navigateTo('home')" id="nav-desktop-home" class="hover:text-white transition-colors">Home</button>
+          <button onclick="navigateTo('products')" id="nav-desktop-products" class="hover:text-white transition-colors">Products</button>
+        </nav>
+
+        <!-- Interactive Currency Switcher -->
+        <div class="relative">
+          <select id="currencySelector" onchange="changeCurrency(this.value)" aria-label="Select Currency"
+            class="appearance-none bg-[#131317] hover:bg-[#1a1a20] text-zinc-200 text-xs sm:text-sm font-medium border border-brand-border rounded-xl pl-3 pr-8 py-2 cursor-pointer focus:outline-none focus:border-brand-blue transition-colors">
+            <option value="INR">₹ INR</option>
+            <option value="USD">$ USD</option>
+            <option value="EUR">€ EUR</option>
+          </select>
+          <i class="fa-solid fa-chevron-down text-[10px] text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        </div>
+
+        <!-- Desktop Get Free Code CTA -->
+        <button onclick="openFreeCodeModal()" class="hidden md:inline-flex items-center gap-2 bg-brand-blue hover:bg-brand-blueHover text-white text-sm font-semibold px-4 py-2 rounded-xl transition-all shadow-lg shadow-brand-blue/20">
+          <i class="fa-solid fa-gift text-xs"></i>
+          <span>Get Free Code</span>
+        </button>
+
+        <!-- Hamburger Toggle Button (Visible on Mobile & Tablet) -->
+        <button id="menuToggleBtn" onclick="toggleMobileMenu()" aria-label="Toggle Menu"
+          class="md:hidden w-10 h-10 rounded-xl bg-[#131317] border border-brand-border flex items-center justify-center text-zinc-200 hover:text-white hover:border-zinc-600 transition-colors">
+          <i id="menuIcon" class="fa-solid fa-bars text-base"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile / Slide-Down Menu -->
+    <div id="mobileMenuDropdown" class="hidden md:hidden bg-[#0a0a0c] border-b border-brand-border px-4 pt-3 pb-5 space-y-3 shadow-2xl">
+      <button onclick="navigateTo('home'); toggleMobileMenu(false);" class="block w-full text-left px-3 py-2.5 rounded-xl text-base font-medium text-zinc-200 hover:bg-[#131317] hover:text-white transition-colors">
+        Home
+      </button>
+      <button onclick="navigateTo('products'); toggleMobileMenu(false);" class="block w-full text-left px-3 py-2.5 rounded-xl text-base font-medium text-zinc-200 hover:bg-[#131317] hover:text-white transition-colors">
+        Products
+      </button>
+      <div class="pt-1">
+        <button onclick="toggleMobileMenu(false); openFreeCodeModal();" class="w-full py-3 rounded-xl bg-brand-blue hover:bg-brand-blueHover text-white font-semibold text-sm text-center shadow-lg shadow-brand-blue/25 transition-all">
+          Get Free Code
+        </button>
+      </div>
+    </div>
+  </header>
+
+</body>
+</html>
+
