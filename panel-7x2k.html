@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Template manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#0a0a0c] text-zinc-100 min-h-screen font-sans p-4">
+  <div class="max-w-2xl mx-auto py-8">
+
+    <div id="login" class="bg-[#131317] border border-[#232329] rounded-2xl p-6">
+      <h1 class="text-xl font-bold mb-4">Sign in</h1>
+      <input id="em" type="email" placeholder="Email" autocomplete="username" class="w-full bg-[#0a0a0c] border border-[#232329] rounded-lg p-2.5 text-sm mb-3" />
+      <input id="pw" type="password" placeholder="Password" autocomplete="current-password" class="w-full bg-[#0a0a0c] border border-[#232329] rounded-lg p-2.5 text-sm mb-3" />
+      <button id="go" class="w-full bg-blue-600 hover:bg-blue-700 font-semibold py-2.5 rounded-lg">Sign in</button>
+      <p id="msg" class="text-red-400 text-sm mt-3"></p>
+    </div>
+
+    <div id="app" class="hidden">
+      <div class="flex justify-between items-center mb-6">
+        <h1 class="text-xl font-bold">Your templates</h1>
+        <button id="out" class="text-sm text-zinc-400 hover:text-white">Sign out</button>
+      </div>
+      <p id="st" class="text-emerald-400 text-sm mb-3 h-5"></p>
+      <div id="list"></div>
+      <div class="flex gap-3 mt-2">
+        <button id="add" class="bg-blue-600 hover:bg-blue-700 font-semibold px-4 py-2.5 rounded-lg text-sm">Add template</button>
+        <button id="seed" class="bg-[#1d1d26] hover:bg-[#262633] border border-[#232329] px-4 py-2.5 rounded-lg text-sm">Import the 3 default templates</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { firebaseConfig } from "./firebase-config.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, getDocs, addDoc, setDoc, doc, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app), col = collection(db, "templates");
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const L = { title: "Title", price: "Price (₹)", desc: "Description", preview: "Live demo link", buy: "Buy link" };
+    const cls = "w-full bg-[#0a0a0c] border border-[#232329] rounded-lg p-2 text-sm mb-2";
+    const field = (f, v) => `<label class="text-xs text-zinc-500">${L[f]}</label>` + (f === "desc"
+      ? `<textarea data-f="desc" rows="2" class="${cls}">${esc(v)}</textarea>`
+      : `<input data-f="${f}" value="${esc(v)}" class="${cls}">`);
+    const card = (id, d) => `<div data-id="${esc(id)}" class="bg-[#131317] border border-[#232329] rounded-2xl p-4 mb-4">
+      ${Object.keys(L).map(f => field(f, d[f])).join("")}
+      <div class="flex gap-3 mt-1">
+        <button data-act="save" class="bg-emerald-600 hover:bg-emerald-700 font-semibold px-4 py-2 rounded-lg text-sm">Save changes</button>
+        <button data-act="del" class="bg-[#1d1d26] hover:bg-red-900 border border-[#232329] px-4 py-2 rounded-lg text-sm">Delete</button>
+      </div></div>`;
+
+    async function load() {
+      const s = await getDocs(query(col, orderBy("order")));
+      $("list").innerHTML = s.docs.map(x => card(x.id, x.data())).join("") || '<p class="text-zinc-500 text-sm mb-4">No templates yet. Add one below.</p>';
+    }
+    const done = m => { $("st").textContent = m; setTimeout(() => $("st").textContent = "", 2500); };
+
+    $("list").onclick = async e => {
+      const b = e.target.closest("button[data-act]"); if (!b) return;
+      const c = b.closest("[data-id]"), id = c.dataset.id;
+      try {
+        if (b.dataset.act === "del") {
+          if (id === "new") return c.remove();
+          if (!confirm("Delete this template?")) return;
+          await deleteDoc(doc(db, "templates", id));
+          done("Deleted");
+        } else {
+          const d = {}; c.querySelectorAll("[data-f]").forEach(i => d[i.dataset.f] = i.value.trim());
+          if (id === "new") await addDoc(col, { ...d, order: Date.now() });
+          else await setDoc(doc(db, "templates", id), d, { merge: true });
+          done("Saved");
+        }
+        await load();
+      } catch (err) { alert(err.message); }
+    };
+
+    $("add").onclick = () => $("list").insertAdjacentHTML("beforeend", card("new", {}));
+
+    $("seed").onclick = async () => {
+      const d = [
+        ["Birthday Glow Edition", "499", "A stunning birthday invitation featuring engaging animations and background music."],
+        ["Anniversary Forever", "599", "A charming anniversary website template designed especially for loving couples."],
+        ["Grand Wedding Invite", "799", "A premium template to cherish and share the special moments of your wedding digitally."]
+      ];
+      try {
+        const t = Date.now();
+        await Promise.all(d.map((x, i) => addDoc(col, { title: x[0], price: x[1], desc: x[2], preview: "#", buy: "#", order: t + i })));
+        done("Imported"); await load();
+      } catch (err) { alert(err.message); }
+    };
+
+    $("go").onclick = async () => {
+      try { await signInWithEmailAndPassword(auth, $("em").value, $("pw").value); }
+      catch { $("msg").textContent = "Sign-in failed. Check your email and password."; }
+    };
+    $("out").onclick = () => signOut(auth);
+    onAuthStateChanged(auth, u => {
+      $("login").classList.toggle("hidden", !!u);
+      $("app").classList.toggle("hidden", !u);
+      if (u) load().catch(e => alert(e.message));
+    });
+  </script>
+</body>
+</html>
